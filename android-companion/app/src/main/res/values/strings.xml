@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DarkAstra Notif</string>
+    <string name="listener_label">DarkAstra pembaca notif</string>
+    <string name="status_need_permission">Izin listener belum aktif</string>
+    <string name="status_listening">Mendengarkan notif e-wallet &amp; bank</string>
+    <string name="permission_help">Aktifkan akses notifikasi untuk DarkAstra Notif. App hanya membaca notif dari daftar e-wallet/bank — tidak minta PIN/password.</string>
+    <string name="open_listener_settings">Buka pengaturan akses notifikasi</string>
+    <string name="refresh">Refresh</string>
+    <string name="apps">Daftar app</string>
+    <string name="clear">Kosongkan</string>
+    <string name="empty_drafts">Belum ada draft.\nLakukan transaksi / tunggu notif bank atau e-wallet.</string>
+    <string name="draft_count">%d draft tersimpan di HP</string>
+    <string name="copy_for_pc">Salin → PC</string>
+    <string name="delete">Hapus</string>
+</resources>

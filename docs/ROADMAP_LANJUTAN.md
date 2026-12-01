@@ -7,19 +7,18 @@
 
 ## Android baca notif otomatis
 
-**Status:** belum dikode — perlu project Android terpisah.
+**Status:** scaffold siap di `android-companion/` (DarkAstra Notif).
 
-Rencana aman (tanpa login e-wallet):
+Sudah:
+1. `NotificationListenerService` + allowlist e-wallet **dan bank mobile** (BRImo, Livin' Mandiri, BCA, BNI, Kalbar, …)
+2. Draft lokal di HP + tombol **Salin → paste di DarkAstra PC**
+3. Skip OTP murni (tanpa nominal Rp)
+4. CI: `.github/workflows/android-companion.yml` → artifact APK
 
-1. App companion kecil dengan izin `BIND_NOTIFICATION_LISTENER_SERVICE`
-2. Allowlist package: GoPay, OVO, Dana, ShopeePay, LinkAja, …
-3. Tangkap teks notif → draft lokal di HP **atau** kirim ke PC lewat LAN/QR pairing
-4. PC/HP tetap **human confirm** sebelum masuk buku kas
+Belum: pairing LAN/QR otomatis ke PC (masih salin manual).  
+iOS: tidak setara.
 
-Stack usulan: Kotlin + minimal UI; protokol sederhana (JSON over TLS lokal / QR token sekali pakai).  
-iOS: praktis tidak bisa setara (sistem batasi notification access).
-
-Dokumen spek detail: buat `docs/android_companion.md` saat mulai sprint Android.
+Lihat `android-companion/README.md`.
 
 ## Code signing (SmartScreen)
 

@@ -46,7 +46,8 @@ SmartScreen mungkin muncul (belum code-signed) → More info → Run anyway. Und
 - **Backup / Restore** zip (Pengaturan) — untuk ganti PC / install ulang
 - Cek & unduh update GitHub Releases
 
-**Belum (roadmap):** Android notification listener, code signing — lihat `docs/ROADMAP_LANJUTAN.md`.
+**Android companion:** folder `android-companion/` (DarkAstra Notif) — tangkap notif e-wallet **+ bank** (Brimo, Livin', Kalbar, …). Build APK via GitHub Actions / Android Studio.  
+**Belum:** pairing otomatis HP↔PC, code signing — `docs/ROADMAP_LANJUTAN.md`.
 
 ---
 

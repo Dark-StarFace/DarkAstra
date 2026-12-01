@@ -10,3 +10,10 @@ release/
 *.log
 *.exe
 !installer/
+android-companion/.gradle/
+android-companion/local.properties
+android-companion/**/build/
+android-companion/**/.cxx/
+*.apk
+*.aab
+!android-companion/gradle/wrapper/gradle-wrapper.jar
