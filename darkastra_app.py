@@ -27,7 +27,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app import __version__
+from app.backup import create_backup, default_backup_name, inspect_backup, restore_backup
 from app.charts import draw_income_expense_bars, format_rp
+from app.csv_import import import_bank_csv
 from app.db import (
     add_transaction,
     add_transfer,
@@ -49,7 +51,6 @@ from app.updater import (
     DEFAULT_REPO,
     download_asset,
     fetch_latest,
-    open_releases,
     pick_assets,
     version_tuple,
 )
@@ -962,15 +963,26 @@ class DarkAstraApp(ctk.CTk):
         ctk.CTkLabel(bar, text="Laporan", font=self._f_h2, text_color=C["text"]).pack(
             side="left"
         )
+        right = ctk.CTkFrame(bar, fg_color="transparent")
+        right.pack(side="right")
         ctk.CTkButton(
-            bar,
+            right,
+            text="Import CSV bank",
+            width=130,
+            fg_color=C["panel2"],
+            hover_color=C["border"],
+            text_color=C["text"],
+            command=self._import_csv,
+        ).pack(side="left", padx=(0, 6))
+        ctk.CTkButton(
+            right,
             text="Export CSV",
-            width=120,
+            width=110,
             fg_color=C["teal"],
             hover_color=C["teal_hover"],
             text_color=C["star"],
             command=self._export_csv,
-        ).pack(side="right")
+        ).pack(side="left")
         self.report_summary = ctk.CTkLabel(
             parent, text="", font=self._f_body, text_color=C["muted"], anchor="w"
         )
@@ -1034,6 +1046,43 @@ class DarkAstraApp(ctk.CTk):
         self.set_status(f"CSV diexport: {path}")
         messagebox.showinfo("Export", f"Tersimpan:\n{path}")
 
+    def _import_csv(self) -> None:
+        path = filedialog.askopenfilename(
+            title="Import CSV bank / mutasi",
+            filetypes=[("CSV", "*.csv"), ("Semua", "*.*")],
+        )
+        if not path:
+            return
+        wallet = self.wallet_filter.get()
+        if wallet == "Semua":
+            wallet = str(self._settings.get("last_wallet") or "Bank")
+        if not messagebox.askyesno(
+            "Import CSV",
+            "Import mutasi dari file?\n\n"
+            f"Dompet default: {wallet}\n"
+            "Baris mirip (duplikat) akan dilewati.\n"
+            "Cek hasil di Beranda setelah selesai.",
+        ):
+            return
+        try:
+            result = import_bank_csv(Path(path), default_wallet=wallet, skip_duplicates=True)
+        except Exception as e:  # noqa: BLE001
+            messagebox.showerror("Import CSV", f"Gagal: {e}")
+            return
+        err = ""
+        if result.errors:
+            err = "\n" + "\n".join(result.errors)
+        messagebox.showinfo(
+            "Import CSV",
+            f"Berhasil: {result.added}\n"
+            f"Lewati duplikat: {result.skipped_dup}\n"
+            f"Lewati baris rusak: {result.skipped_bad}"
+            f"{err}",
+        )
+        self.set_status(f"Import CSV: +{result.added} transaksi")
+        self.refresh_home()
+        self.refresh_report()
+
     # ── Settings ───────────────────────────────────────────
     def open_settings(self) -> None:
         if hasattr(self, "_settings_overlay") and self._settings_overlay.winfo_exists():
@@ -1041,9 +1090,8 @@ class DarkAstraApp(ctk.CTk):
         self._settings_overlay = ctk.CTkFrame(self, fg_color=("#000000", "#000000"))
         self._settings_overlay.place(relx=0, rely=0, relwidth=1, relheight=1)
         self._settings_overlay.configure(fg_color=C["bg"])
-        # dim via secondary panel
         card = ctk.CTkFrame(
-            self._settings_overlay, fg_color=C["panel"], corner_radius=16, width=480
+            self._settings_overlay, fg_color=C["panel"], corner_radius=16, width=520
         )
         card.place(relx=0.5, rely=0.5, anchor="center")
         ctk.CTkLabel(card, text="Pengaturan", font=self._f_title, text_color=C["text"]).pack(
@@ -1052,7 +1100,6 @@ class DarkAstraApp(ctk.CTk):
         ctk.CTkLabel(
             card, text="Tema galaksi", font=self._f_h2, text_color=C["muted"]
         ).pack(anchor="w", padx=24)
-        theme_var = tk.StringVar(value=str(self._settings.get("theme") or DEFAULT_THEME))
         menu = ctk.CTkOptionMenu(
             card,
             values=[f"{k} — {THEME_LABELS[k]}" for k in THEME_IDS],
@@ -1064,6 +1111,39 @@ class DarkAstraApp(ctk.CTk):
         current = str(self._settings.get("theme") or DEFAULT_THEME)
         menu.set(f"{current} — {THEME_LABELS.get(current, current)}")
         menu.pack(fill="x", padx=24, pady=8)
+
+        ctk.CTkLabel(
+            card,
+            text="Cadangan data (bukan akun cloud)",
+            font=self._f_h2,
+            text_color=C["muted"],
+        ).pack(anchor="w", padx=24, pady=(10, 4))
+        ctk.CTkLabel(
+            card,
+            text="Simpan zip ke Drive/USB. Install ulang → Restore → data lama balik.",
+            font=self._f_small,
+            text_color=C["muted"],
+        ).pack(anchor="w", padx=24)
+        data_btns = ctk.CTkFrame(card, fg_color="transparent")
+        data_btns.pack(fill="x", padx=20, pady=8)
+        ctk.CTkButton(
+            data_btns,
+            text="Backup…",
+            width=120,
+            fg_color=C["teal_deep"],
+            hover_color=C["teal"],
+            text_color=C["star"],
+            command=self._backup_data,
+        ).pack(side="left", padx=4)
+        ctk.CTkButton(
+            data_btns,
+            text="Restore…",
+            width=120,
+            fg_color=C["panel2"],
+            hover_color=C["border"],
+            text_color=C["text"],
+            command=self._restore_data,
+        ).pack(side="left", padx=4)
 
         ctk.CTkLabel(
             card,
@@ -1112,6 +1192,68 @@ class DarkAstraApp(ctk.CTk):
             text_color=C["star"],
             command=apply_and_close,
         ).pack(side="right", padx=4)
+
+    def _backup_data(self) -> None:
+        path = filedialog.asksaveasfilename(
+            title="Simpan backup DarkAstra",
+            defaultextension=".zip",
+            filetypes=[("Backup ZIP", "*.zip")],
+            initialfile=default_backup_name(),
+        )
+        if not path:
+            return
+        try:
+            dest = create_backup(Path(path))
+        except Exception as e:  # noqa: BLE001
+            messagebox.showerror("Backup", f"Gagal: {e}")
+            return
+        self.set_status(f"Backup OK: {dest.name}")
+        messagebox.showinfo(
+            "Backup",
+            f"Cadangan tersimpan:\n{dest}\n\n"
+            "Simpan file ini di Drive/USB. Update app tidak menghapus data lokal; "
+            "backup berguna kalau ganti PC / install ulang bersih.",
+        )
+
+    def _restore_data(self) -> None:
+        path = filedialog.askopenfilename(
+            title="Pilih backup DarkAstra",
+            filetypes=[("Backup ZIP", "*.zip"), ("Semua", "*.*")],
+        )
+        if not path:
+            return
+        info = inspect_backup(Path(path))
+        if not info["ok"]:
+            messagebox.showerror("Restore", info["error"] or "Backup tidak valid")
+            return
+        if not messagebox.askyesno(
+            "Restore",
+            "Ganti data lokal dengan isi backup?\n\n"
+            f"File: {Path(path).name}\n"
+            f"Dibuat: {info.get('created_at') or '(tidak ada meta)'}\n"
+            f"Isi: {', '.join(info.get('files') or [])}\n\n"
+            "Data sekarang akan disalin dulu ke folder pre_restore_* "
+            "di %LOCALAPPDATA%\\DarkAstra\\ sebagai pengaman.",
+        ):
+            return
+        try:
+            safety = restore_backup(Path(path), keep_pre_restore=True)
+            init_db()
+            self._settings = load_settings()
+        except Exception as e:  # noqa: BLE001
+            messagebox.showerror("Restore", f"Gagal: {e}")
+            return
+        if hasattr(self, "_settings_overlay") and self._settings_overlay.winfo_exists():
+            self._settings_overlay.destroy()
+        theme = str(self._settings.get("theme") or DEFAULT_THEME)
+        self._recolor_app(theme)
+        self.set_status("Restore selesai")
+        messagebox.showinfo(
+            "Restore",
+            "Data dipulihkan.\n"
+            f"Salinan pengaman: {safety}\n\n"
+            "Silakan sesuaikan transaksi baru secara manual di Tambah.",
+        )
 
     def _recolor_app(self, skin_id: str) -> None:
         push_theme(skin_id)

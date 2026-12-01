@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Dark-StarFace/DarkAstra/releases/latest"><img src="https://img.shields.io/badge/download-v0.1.1-0D9488?style=for-the-badge" alt="Download" /></a>
+  <a href="https://github.com/Dark-StarFace/DarkAstra/releases/latest"><img src="https://img.shields.io/badge/download-v0.1.2-0D9488?style=for-the-badge" alt="Download" /></a>
   <img src="https://img.shields.io/badge/platform-Windows-1E293B?style=for-the-badge" alt="Windows" />
   <img src="https://img.shields.io/badge/license-MIT-3B82F6?style=for-the-badge" alt="MIT" />
 </p>
@@ -25,8 +25,8 @@ Dari [Releases](https://github.com/Dark-StarFace/DarkAstra/releases/latest):
 
 | File | Pakai |
 |------|--------|
-| `DarkAstra-Setup-0.1.1.exe` | Installer · Start Menu |
-| `DarkAstra-Portable-0.1.1.zip` | Extract → `DarkAstra.exe` |
+| `DarkAstra-Setup-*.exe` | Installer · Start Menu |
+| `DarkAstra-Portable-*.zip` | Extract → `DarkAstra.exe` |
 
 Update berikutnya: **Pengaturan → Cek update** (unduh dari GitHub Releases).
 
@@ -34,19 +34,19 @@ SmartScreen mungkin muncul (belum code-signed) → More info → Run anyway. Und
 
 ---
 
-## Fitur v0.1.1
+## Fitur v0.1.2
 
 - Buku kas SQLite di `%LOCALAPPDATA%\DarkAstra\`
 - Input cepat + template + paste teks notif / OCR screenshot → **draft → konfirmasi**
 - Filter per e-wallet + periode (hari/minggu/bulan/tahun)
 - Grafik masuk vs keluar
-- **Transfer antar dompet** (tidak double-count)
-- **Peringatan duplikat** sebelum simpan
-- Multi-tema galaksi (Lyra Night, Vega Mint, Nova Ember, Nebula Drift, Sol Day)
-- Export CSV
+- Transfer antar dompet + peringatan duplikat
+- Multi-tema galaksi
+- Export CSV + **Import CSV bank**
+- **Backup / Restore** zip (Pengaturan) — untuk ganti PC / install ulang
 - Cek & unduh update GitHub Releases
 
-**Belum:** Android notification listener, import CSV bank, code signing.
+**Belum (roadmap):** Android notification listener, code signing — lihat `docs/ROADMAP_LANJUTAN.md`.
 
 ---
 
